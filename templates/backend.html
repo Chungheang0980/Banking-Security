@@ -1,0 +1,60 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="flex-between backend-head">
+  <div>
+    <div class="page-title">Backend Monitor</div>
+    <div class="page-sub">Live service status, database counters, and recent runtime events.</div>
+  </div>
+  <a class="btn btn-ghost" href="{{ url_for('backend_status_api') }}" target="_blank">
+    <i class="fa-solid fa-code"></i> JSON
+  </a>
+</div>
+
+<div class="backend-grid">
+  {% for service in snapshot.services %}
+  <div class="backend-card" data-service="{{ service.name }}">
+    <div class="backend-card-top">
+      <div class="backend-icon"><i class="fa-solid fa-{% if service.name == 'web' %}globe{% elif service.name == 'auth' %}key{% else %}building-columns{% endif %}"></i></div>
+      <span class="status-dot {% if service.ok %}ok{% else %}bad{% endif %}"></span>
+    </div>
+    <div class="backend-name">{{ service.name|upper }}</div>
+    <div class="backend-message">{{ service.message }}</div>
+  </div>
+  {% endfor %}
+</div>
+
+<div class="card backend-db">
+  <div class="flex-between">
+    <div>
+      <div class="backend-section-title">Database</div>
+      <div class="muted backend-path">{{ snapshot.database.path }}</div>
+    </div>
+    <span class="badge {% if snapshot.database.ok %}badge-success{% else %}badge-error{% endif %}">
+      {% if snapshot.database.ok %}connected{% else %}error{% endif %}
+    </span>
+  </div>
+  <div class="backend-counts">
+    {% for label, value in snapshot.database.counts.items() %}
+    <div>
+      <span>{{ label.replace('_', ' ') }}</span>
+      <strong>{{ value }}</strong>
+    </div>
+    {% endfor %}
+  </div>
+</div>
+
+<div class="card backend-log-panel">
+  <div class="flex-between">
+    <div>
+      <div class="backend-section-title">Runtime Log</div>
+      <div class="muted">Updates automatically every 4 seconds.</div>
+    </div>
+    <button class="btn btn-ghost" type="button" id="refresh-backend">
+      <i class="fa-solid fa-rotate"></i> Refresh
+    </button>
+  </div>
+  <pre class="backend-log" id="backend-log">{% for line in snapshot.logs %}{{ line }}
+{% else %}No runtime log entries yet.
+{% endfor %}</pre>
+</div>
+{% endblock %}

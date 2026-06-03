@@ -1,0 +1,54 @@
+services:
+  auth:
+    build: .
+    command: python auth_service.py
+    restart: unless-stopped
+    environment:
+      APP_LOG_SENSITIVE: "1"
+      APP_LOG_DETAIL: summary
+      AUTH_HOST: 0.0.0.0
+      DATA_DIR: /data
+      ADMIN_USERNAME: admin
+      ADMIN_PASSWORD: Admin123!
+      ADMIN_ACTION_PASSWORD: Action123!
+    volumes:
+      - banking_data:/data
+
+  bank:
+    build: .
+    command: python banking_server.py
+    restart: unless-stopped
+    depends_on:
+      - auth
+    environment:
+      APP_LOG_SENSITIVE: "1"
+      APP_LOG_DETAIL: summary
+      BANK_HOST: 0.0.0.0
+      DATA_DIR: /data
+    volumes:
+      - banking_data:/data
+
+  web:
+    build: .
+    command: gunicorn --bind 0.0.0.0:5000 --workers 2 --threads 4 --timeout 60 web_app:app
+    restart: unless-stopped
+    depends_on:
+      - auth
+      - bank
+    environment:
+      APP_LOG_SENSITIVE: "1"
+      APP_LOG_DETAIL: summary
+      AUTH_RPC_URL: http://auth:8001
+      BANK_RPC_URL: http://bank:8002
+      DATA_DIR: /data
+      FLASK_DEBUG: 0
+      WEB_HOST: 0.0.0.0
+    ports:
+      - "5001:5000"
+    volumes:
+      - banking_data:/data
+      - banking_uploads:/app/static/uploads
+
+volumes:
+  banking_data:
+  banking_uploads:

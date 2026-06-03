@@ -1,0 +1,14 @@
+__pycache__/
+*.pyc
+.git/
+.venv/
+venv/
+env/
+.pytest_cache/
+.coverage
+banking.db
+*.sqlite
+*.sqlite3
+secret.key
+static/uploads/
+.DS_Store
